@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Grupos Prepagados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05272c; --bg2:#08363d; --panel:rgba(13,64,72,.55);
+    --line:rgba(151,222,213,.18); --line2:rgba(151,222,213,.34);
+    --txt:#eef8f5; --mut:#a7c8c2; --dim:#7fa8a1;
+    --coral:#ff6b57; --coral2:#ff8a70; --teal:#2dd4bf; --green:#34d399; --amber:#fbbf24; --red:#fb7185;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--txt); font-family:"Sora",system-ui,sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(45,212,191,.20), transparent 60%),
+      radial-gradient(700px 480px at -10% 30%, rgba(255,107,87,.14), transparent 60%),
+      linear-gradient(160deg, var(--bg2), var(--bg) 55%, #041e22);
+    background-attachment:fixed; min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,input,select{font:inherit}
+  button{cursor:pointer; min-height:44px}
+  button:disabled{cursor:not-allowed; opacity:.45}
+  .wrap{max-width:1080px; margin:0 auto; padding:18px 16px 48px}
+  svg.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+  .hidden{display:none !important}
+  .mono{font-family:"JetBrains Mono",monospace}
+
+  header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:6px 2px 16px}
+  .brand{display:flex;gap:13px;align-items:center;min-width:0}
+  .brand .mark{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:none;
+    background:linear-gradient(145deg,var(--coral),#e14b3a);box-shadow:0 10px 24px rgba(255,107,87,.35)}
+  .brand .mark svg{width:26px;height:26px}
+  .brand h1{font-size:19px;margin:0;line-height:1.15}
+  .brand p{margin:2px 0 0;color:var(--mut);font-size:13px}
+  .ghostbtn{background:rgba(4,32,37,.5);border:1px solid var(--line);color:var(--mut);border-radius:999px;
+    padding:9px 15px;font-size:13px;font-weight:700;display:inline-flex;gap:7px;align-items:center;min-height:40px}
+  .ghostbtn:hover{color:var(--txt);border-color:var(--line2)}
+
+  .glass{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    backdrop-filter:blur(14px);box-shadow:0 18px 40px rgba(0,0,0,.28)}
+  .pad{padding:20px}
+  h2.sec{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:9px}
+  .sub{color:var(--mut);font-size:13.5px;margin:0;line-height:1.5}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:13px;
+    padding:12px 18px;font-weight:700;font-size:14.5px;color:#fff;background:linear-gradient(145deg,var(--coral2),#e14b3a);
+    box-shadow:0 10px 22px rgba(255,107,87,.32)}
+  .btn:hover:not(:disabled){filter:brightness(1.07)}
+  .btn.teal{background:linear-gradient(145deg,#14b8a6,#0d9488);box-shadow:0 10px 22px rgba(20,184,166,.3)}
+  .btn.plain{background:rgba(4,32,37,.55);border:1px solid var(--line2);color:var(--txt);box-shadow:none}
+  .btn.small{padding:9px 14px;font-size:13px;border-radius:11px;min-height:40px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:7px}
+  .field input,.field select{width:100%;background:rgba(4,30,35,.72);border:1px solid var(--line2);color:var(--txt);
+    border-radius:12px;padding:12px 13px;font-size:15px;min-height:48px;outline:none}
+  .field input:focus,.field select:focus{border-color:var(--coral);box-shadow:0 0 0 3px rgba(255,107,87,.22)}
+  .field select option{background:#08363d}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .alert{border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5;margin-top:16px;word-break:break-word}
+  .alert svg{width:22px;height:22px;margin-top:1px;flex:none}
+  .alert.ok{background:rgba(52,211,153,.13);border:1px solid rgba(52,211,153,.45);color:#d1fae5}
+  .alert.err{background:rgba(251,113,133,.13);border:1px solid rgba(251,113,133,.5);color:#ffe4e6}
+  .alert.warn{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.45);color:#fef3c7}
+  .alert b{display:block;font-size:15px}
+  .badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+  .b-ok{background:rgba(52,211,153,.16);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)}
+  .b-warn{background:rgba(251,191,36,.14);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}
+  .b-err{background:rgba(251,113,133,.14);color:#fda4af;border:1px solid rgba(251,113,133,.4)}
+  .b-neutral{background:rgba(167,200,194,.12);color:var(--mut);border:1px solid var(--line)}
+  .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+  .empty{color:var(--dim);font-size:14px;text-align:center;padding:26px 10px;line-height:1.55}
+
+  /* acceso */
+  .login{max-width:440px;margin:6vh auto 0}
+  .login .lock{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#5eead4;
+    background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.4);margin-bottom:16px}
+  .login .lock svg{width:28px;height:28px}
+  .login h2{margin:0 0 6px;font-size:21px}
+
+  /* tabs */
+  nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 18px}
+  nav.tabs button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--panel);border:1px solid var(--line);color:var(--mut);border-radius:14px;
+    padding:12px 10px;font-weight:700;font-size:14px;backdrop-filter:blur(10px)}
+  nav.tabs button.on{background:linear-gradient(145deg,rgba(255,107,87,.92),rgba(225,75,58,.92));color:#fff;
+    border-color:transparent;box-shadow:0 10px 22px rgba(255,107,87,.30)}
+  nav.tabs .count{background:rgba(255,255,255,.18);border-radius:999px;padding:1px 8px;font-size:12px;font-family:"JetBrains Mono",monospace}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  .codeinput{text-transform:uppercase;font-family:"JetBrains Mono",monospace;letter-spacing:1px}
+
+  /* QR maestro */
+  .qrcard{background:#fff;border-radius:18px;padding:20px 16px 16px;color:#07333a;
+    box-shadow:0 16px 34px rgba(0,0,0,.35);text-align:center;max-width:340px;margin:18px auto 0}
+  .qrcard .hotel{font-weight:800;font-size:13px;letter-spacing:.6px;text-transform:uppercase}
+  .qrcard .grp{font-size:13px;color:#4b6b70;margin-top:3px;line-height:1.4}
+  #qr{width:212px;height:212px;margin:14px auto 10px;display:grid;place-items:center}
+  #qr canvas{width:212px !important;height:212px !important}
+  .qrcard .master{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:21px;letter-spacing:1.5px;word-break:break-all}
+  .qrcard .scan{font-size:12px;color:#4b6b70;margin-top:3px}
+  .qractions{display:flex;gap:9px;margin:14px auto 0;max-width:340px}
+  .qractions .btn{flex:1}
+
+  /* lista real */
+  .listhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .gcard{background:rgba(4,32,37,.45);border:1px solid var(--line);border-radius:15px;padding:15px 16px;margin-top:11px}
+  .gcard .row1{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+  .gcard h3{margin:0;font-size:15.5px;line-height:1.3}
+  .gcard .code{font-family:"JetBrains Mono",monospace;color:var(--teal);font-size:13px;font-weight:700;margin-top:3px;word-break:break-all}
+  .gcard .meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mut);font-size:13px;margin-top:10px}
+  .gcard .acts{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+  .bar{height:8px;border-radius:99px;background:rgba(167,200,194,.16);overflow:hidden;margin-top:11px}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--green))}
+  .bar i.low{background:linear-gradient(90deg,var(--amber),var(--coral))}
+  .barlbl{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--mut);margin-top:6px}
+  .kv{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-top:16px}
+  .kv>div{background:rgba(4,32,37,.4);border:1px solid var(--line);border-radius:13px;padding:12px 14px;min-width:0}
+  .kv .k{font-size:11.5px;color:var(--dim);font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+  .kv .v{font-size:16px;font-weight:700;margin-top:4px;word-break:break-word}
+  .raw{margin-top:14px;background:rgba(4,30,35,.72);border:1px solid var(--line);border-radius:12px;
+    padding:12px 14px;font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.6;color:var(--mut);
+    white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
+  footer{color:var(--dim);font-size:12.5px;text-align:center;margin-top:30px;line-height:1.6}
+  #toast{position:fixed;left:50%;transform:translate(-50%,20px);
+    bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:#0b434c;border:1px solid var(--line2);color:var(--txt);border-radius:14px;padding:13px 18px;
+    font-weight:700;font-size:14px;box-shadow:0 18px 40px rgba(0,0,0,.45);opacity:0;pointer-events:none;
+    transition:.25s;z-index:80;max-width:92vw;text-align:center}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media(max-width:860px){ .cols{grid-template-columns:1fr} }
+  @media(max-width:640px){
+    .wrap{padding:14px 12px 40px}
+    .grid2{grid-template-columns:1fr}
+    nav.tabs button{font-size:13px;padding:11px 6px;gap:5px;flex:1 1 40%}
+    .brand h1{font-size:17px}
+    .login{margin-top:3vh}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+      </div>
+      <div>
+        <h1>Grupos Prepagados</h1>
+        <p>Transporte del hotel · Código maestro por grupo</p>
+      </div>
+    </div>
+    <button class="ghostbtn hidden" id="logoutBtn" type="button">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>
+      Salir
+    </button>
+  </header>
+
+  <!-- ============ ACCESO ============ -->
+  <section id="view-login">
+    <div class="glass pad login">
+      <div class="lock" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </div>
+      <h2>Acceso de coordinador</h2>
+      <p class="sub" style="margin-bottom:18px">Escribe la clave de coordinador para crear grupos, confirmar pagos y validar pasajeros. La clave se usa solo en esta sesión.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="claveInput">Clave de coordinador</label>
+          <input id="claveInput" type="password" autocomplete="off" inputmode="numeric" placeholder="Clave">
+        </div>
+        <div id="loginMsg"></div>
+        <button class="btn" type="submit" style="width:100%;margin-top:6px">Entrar</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ APP ============ -->
+  <div id="app" class="hidden">
+    <nav class="tabs" aria-label="Secciones">
+      <button type="button" data-view="crear" class="on">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Crear grupo
+      </button>
+      <button type="button" data-view="pagar">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg> Confirmar pago
+      </button>
+      <button type="button" data-view="validar">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg> Validar pasajero
+      </button>
+      <button type="button" data-view="lista">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+        Grupos <span class="count" id="cntGrupos">–</span>
+      </button>
+    </nav>
+
+    <!-- CREAR -->
+    <section id="view-crear">
+      <div class="cols">
+        <div class="glass pad">
+          <h2 class="sec">Nuevo grupo prepagado</h2>
+          <p class="sub" style="margin-bottom:18px">El servidor genera el código maestro del grupo. El grupo queda listo para confirmar su pago único.</p>
+          <form id="createForm">
+            <div class="field">
+              <label for="gHotel">Hotel</label>
+              <input id="gHotel" type="text" value="Camino Real Polanco" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="gNombre">Nombre del grupo o empresa</label>
+              <input id="gNombre" type="text" placeholder="Ej. Congreso Médico Nacional" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="gTotal">Total prepagado (MXN)</label>
+              <input id="gTotal" type="number" min="1" step="1" inputmode="numeric" placeholder="Ej. 12000">
+            </div>
+            <div id="createMsg"></div>
+            <button class="btn" type="submit" id="createBtn" style="width:100%;margin-top:6px">Crear grupo</button>
+          </form>
+        </div>
+        <div class="glass pad" id="createResult">
+          <h2 class="sec">Código maestro</h2>
+          <p class="sub">Al crear el grupo, aquí aparece su código maestro con el QR para entregar al responsable del grupo.</p>
+          <div class="empty">Todavía no se crea un grupo en esta sesión.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGAR -->
+    <section id="view-pagar" class="hidden">
+      <div class="glass pad" style="max-width:560px;margin:0 auto">
+        <h2 class="sec">Confirmar pago del grupo</h2>
+        <p class="sub" style="margin-bottom:18px">Escribe o pega el código maestro. Al confirmar, el servidor marca el grupo como pagado y su código queda activo para validar pasajeros.</p>
+        <form id="payForm">
+          <div class="field">
+            <label for="payCode">Código maestro del grupo</label>
+            <input id="payCode" class="codeinput" type="text" placeholder="GRP-XXXXXX" autocomplete="off">
+          </div>
+          <div id="payMsg"></div>
+          <button class="btn teal" type="submit" id="payBtn" style="width:100%;margin-top:6px">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+            Confirmar pago
+          </button>
+        </form>
+        <div id="payResult"></div>
+      </div>
+    </section>
+
+    <!-- VALIDAR -->
+    <section id="view-validar" class="hidden">
+      <div class="glass pad" style="max-width:560px;margin:0 auto">
+        <h2 class="sec">Validar pasajero</h2>
+        <p class="sub" style="margin-bottom:18px">Escanea el QR del código maestro o escribe el código. El servidor confirma si el pasajero viaja pagado o si el grupo ya está completo.</p>
+        <form id="validateForm">
+          <div class="field">
+            <label for="valCode">Código maestro del grupo</label>
+            <input id="valCode" class="codeinput" type="text" placeholder="GRP-XXXXXX" autocomplete="off">
+          </div>
+          <div id="validateMsg"></div>
+          <button class="btn teal" type="submit" id="validateBtn" style="width:100%;margin-top:6px">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4.5"/></svg>
+            Validar pasajero
+          </button>
+        </form>
+        <div id="validateResult"></div>
+      </div>
+    </section>
+
+    <!-- LISTA -->
+    <section id="view-lista" class="hidden">
+      <div class="glass pad">
+        <div class="listhead">
+          <div>
+            <h2 class="sec">Grupos registrados</h2>
+            <p class="sub" id="listaSub">Lista en vivo desde el servidor.</p>
+          </div>
+          <button class="btn plain small" type="button" id="refreshBtn">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+            Actualizar
+          </button>
+        </div>
+        <div id="listaMsg"></div>
+        <div id="groupList"><div class="empty">Cargando grupos del servidor…</div></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>Plataforma de transporte hotelero · Grupos prepagados</footer>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+var API = "https://rol-choferes.vercel.app/api/";
+var clave = ""; /* solo en memoria, nunca se guarda */
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function money(n){
+  var v = Number(n);
+  if(!isFinite(v)) return esc(n);
+  return "$" + v.toLocaleString("es-MX", {maximumFractionDigits:2});
+}
+
+var ICON_OK = '<svg class="ic" viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg>';
+var ICON_ERR = '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>';
+var ICON_WARN = '<svg class="ic" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17.5h.01"/></svg>';
+
+function llamar(accion, params){
+  return fetch(API + accion, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(params || {})
+  }).then(function(res){
+    return res.text().then(function(txt){
+      var datos = null;
+      try { datos = JSON.parse(txt); } catch(e){ datos = null; }
+      if(datos === null) throw new Error("respuesta");
+      return datos;
+    });
+  });
+}
+
+/* El servidor responde con estado (PAGADO, GRUPO COMPLETO, etc.) y ok. */
+function estadoDe(datos){
+  if(datos && typeof datos === "object"){
+    if(datos.estado) return String(datos.estado);
+    if(datos.mensaje) return String(datos.mensaje);
+    if(datos.detalle) return String(datos.detalle);
+    if(datos.error) return String(datos.error);
+  }
+  return "";
+}
+function esOk(datos){
+  if(!datos || typeof datos !== "object") return false;
+  if(datos.ok === true) return true;
+  if(datos.ok === false) return false;
+  var e = estadoDe(datos).toUpperCase();
+  return /PAGADO|VALIDADO|ACTIVO|CREADO|OK|EXIT/.test(e) && !/NO |SIN |COMPLETO|AGOTADO|VENCIDO|ERROR|DESCONOCIDA|INVALID|INCORRECT/.test(e);
+}
+function claseEstado(estado, ok){
+  var e = String(estado || "").toUpperCase();
+  if(/COMPLETO|AGOTADO|VENCIDO|NO PAGADO|PENDIENTE|SIN SALDO/.test(e)) return "warn";
+  if(ok) return "ok";
+  return "err";
+}
+function alerta(el, clase, titulo, detalle){
+  var icon = clase === "ok" ? ICON_OK : (clase === "warn" ? ICON_WARN : ICON_ERR);
+  el.innerHTML = '<div class="alert ' + clase + '">' + icon + "<div><b>" + esc(titulo) + "</b>" +
+    (detalle ? esc(detalle) : "") + "</div></div>";
+}
+function errorRed(el){
+  alerta(el, "err", "Sin conexión con el servidor",
+    "No se pudo contactar el servidor. Verifica tu conexión e inténtalo de nuevo.");
+}
+function ocupado(btn, si, texto){
+  if(!btn) return;
+  if(si){ btn.disabled = true; btn.dataset.txt = btn.innerHTML; btn.textContent = texto || "Espera…"; }
+  else { btn.disabled = false; if(btn.dataset.txt) btn.innerHTML = btn.dataset.txt; }
+}
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+function copiar(texto, msg){
+  function listo(){ toast(msg); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(texto).then(listo, function(){ copiarViejo(texto); listo(); });
+  } else { copiarViejo(texto); listo(); }
+}
+function copiarViejo(texto){
+  var ta = document.createElement("textarea");
+  ta.value = texto; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta);
+}
+
+/* Lee un campo del grupo venga plano o anidado en datos.grupo */
+function campo(datos, nombres){
+  if(!datos || typeof datos !== "object") return null;
+  var fuentes = [datos, datos.grupo, datos.data, datos.resultado];
+  for(var i=0;i<fuentes.length;i++){
+    var f = fuentes[i];
+    if(f && typeof f === "object"){
+      for(var j=0;j<nombres.length;j++){
+        if(f[nombres[j]] !== undefined && f[nombres[j]] !== null && f[nombres[j]] !== "") return f[nombres[j]];
+      }
+    }
+  }
+  return null;
+}
+function codigoDe(datos){ return campo(datos, ["codigo","p_codigo","codigo_maestro","code","grp"]); }
+
+/* Detalle legible de lo que devolvió el servidor, sin inventar nada. */
+function detalleGrupo(datos){
+  var filas = [];
+  function add(k, v){ if(v !== null && v !== undefined && v !== "") filas.push([k, v]); }
+  add("Grupo", campo(datos, ["nombre","grupo_nombre","p_nombre"]));
+  add("Hotel", campo(datos, ["hotel","p_hotel"]));
+  add("Código maestro", codigoDe(datos));
+  var total = campo(datos, ["total","p_total","monto","prepago"]);
+  if(total !== null) add("Total prepagado", money(total) + " MXN");
+  var saldo = campo(datos, ["saldo","restante","disponible","saldo_restante"]);
+  if(saldo !== null) add("Saldo restante", money(saldo) + " MXN");
+  add("Pasajeros validados", campo(datos, ["validados","pasajeros_validados","usados","conteo"]));
+  add("Pasajeros del grupo", campo(datos, ["pasajeros","cupo","limite"]));
+  add("Estado", estadoDe(datos) || null);
+  add("Fecha", campo(datos, ["fecha","creado","created_at","hora"]));
+  if(!filas.length) return "";
+  return '<div class="kv">' + filas.map(function(f){
+    return '<div><div class="k">' + esc(f[0]) + '</div><div class="v">' + esc(f[1]) + "</div></div>";
+  }).join("") + "</div>";
+}
+
+/* ================= acceso ================= */
+$("loginForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var v = $("claveInput").value.trim();
+  if(!v){ alerta($("loginMsg"), "warn", "Escribe la clave de coordinador"); return; }
+  clave = v;
+  $("claveInput").value = "";
+  $("loginMsg").innerHTML = "";
+  $("view-login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  cargarLista();
+});
+$("logoutBtn").addEventListener("click", function(){
+  clave = "";
+  $("app").classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");
+  $("view-login").classList.remove("hidden");
+  $("claveInput").focus();
+});
+
+/* ================= pestañas ================= */
+function setView(v){
+  ["crear","pagar","validar","lista"].forEach(function(x){
+    $("view-" + x).classList.toggle("hidden", x !== v);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"), function(b){
+    b.classList.toggle("on", b.getAttribute("data-view") === v);
+  });
+  if(v === "lista") cargarLista();
+}
+Array.prototype.forEach.call(document.querySelectorAll("nav.tabs button"), function(b){
+  b.addEventListener("click", function(){ setView(b.getAttribute("data-view")); });
+});
+
+/* ================= crear grupo ================= */
+$("createForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var hotel = $("gHotel").value.trim();
+  var nombre = $("gNombre").value.trim();
+  var total = Number($("gTotal").value);
+  if(!hotel){ alerta($("createMsg"), "warn", "Escribe el hotel"); return; }
+  if(!nombre){ alerta($("createMsg"), "warn", "Escribe el nombre del grupo"); return; }
+  if(!isFinite(total) || total <= 0){ alerta($("createMsg"), "warn", "Escribe el total prepagado"); return; }
+  $("createMsg").innerHTML = "";
+  ocupado($("createBtn"), true, "Creando grupo…");
+  llamar("grupo_crear", { p_clave: clave, p_hotel: hotel, p_nombre: nombre, p_total: total })
+    .then(function(datos){
+      ocupado($("createBtn"), false);
+      var estado = estadoDe(datos), ok = esOk(datos), codigo = codigoDe(datos);
+      if(ok && codigo){
+        mostrarQrMaestro(codigo, hotel, nombre, datos);
+        alerta($("createMsg"), "ok", estado || "Grupo creado",
+          "Entrega el código maestro al responsable. Confirma el pago en la pestaña Confirmar pago.");
+        $("payCode").value = codigo;
+        $("valCode").value = codigo;
+        cargarLista(true);
+      } else {
+        alerta($("createMsg"), claseEstado(estado, ok), estado || "El servidor no creó el grupo",
+          /CLAVE|ACCESO|PERMISO/.test(String(estado).toUpperCase())
+            ? "Revisa la clave de coordinador: sal y vuelve a entrar con la clave correcta." : "");
+        if(codigo) mostrarQrMaestro(codigo, hotel, nombre, datos);
+      }
+    })
+    .catch(function(){ ocupado($("createBtn"), false); errorRed($("createMsg")); });
+});
+
+function mostrarQrMaestro(codigo, hotel, nombre, datos){
+  $("createResult").innerHTML =
+    '<h2 class="sec">Código maestro del grupo</h2>' +
+    '<p class="sub">Este QR es el código maestro: se escanea para validar a cada pasajero del grupo.</p>' +
+    '<div class="qrcard"><div class="hotel">' + esc(hotel) + "</div>" +
+    '<div class="grp">' + esc(nombre) + "<br>Grupo prepagado</div>" +
+    '<div id="qr" aria-label="Código QR del grupo ' + esc(codigo) + '"></div>' +
+    '<div class="master">' + esc(codigo) + "</div>" +
+    '<div class="scan">Código maestro del grupo · Escanear para validar</div></div>' +
+    '<div class="qractions">' +
+      '<button class="btn plain small" type="button" id="copyCodeBtn">Copiar código</button>' +
+      '<button class="btn plain small" type="button" id="downloadQrBtn">Descargar QR</button>' +
+    "</div>" + detalleGrupo(datos);
+  dibujarQr(codigo);
+  $("copyCodeBtn").addEventListener("click", function(){ copiar(codigo, "Código " + codigo + " copiado."); });
+  $("downloadQrBtn").addEventListener("click", function(){ descargarQr(codigo); });
+}
+function dibujarQr(codigo){
+  var el = $("qr");
+  if(!el) return;
+  el.innerHTML = "";
+  var m = qrMatrix(String(codigo));
+  if(!m){
+    el.innerHTML = '<div class="mono" style="font-weight:700;padding:20px">' + esc(codigo) + "</div>";
+    return;
+  }
+  var size = m.length, quiet = 4, scale = 10;
+  var canvas = document.createElement("canvas");
+  canvas.id = "qrCanvas";
+  canvas.width = canvas.height = (size + quiet*2) * scale;
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", "Código QR del grupo " + codigo);
+  var ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = "#07333a";
+  for(var r=0;r<size;r++) for(var c=0;c<size;c++)
+    if(m[r][c]) ctx.fillRect((c+quiet)*scale, (r+quiet)*scale, scale, scale);
+  el.appendChild(canvas);
+}
+function descargarQr(codigo){
+  var canvas = $("qrCanvas");
+  if(!canvas){ toast("El QR todavía no está listo."); return; }
+  var a = document.createElement("a");
+  a.href = canvas.toDataURL("image/png");
+  a.download = "qr-" + String(codigo).replace(/[^A-Za-z0-9-]/g, "") + ".png";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+/* ================= confirmar pago ================= */
+$("payForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var codigo = $("payCode").value.trim().toUpperCase();
+  if(!codigo){ alerta($("payMsg"), "warn", "Escribe el código maestro del grupo"); return; }
+  $("payMsg").innerHTML = ""; $("payResult").innerHTML = "";
+  ocupado($("payBtn"), true, "Confirmando pago…");
+  llamar("grupo_pagar", { p_clave: clave, p_codigo: codigo })
+    .then(function(datos){
+      ocupado($("payBtn"), false);
+      var estado = estadoDe(datos), ok = esOk(datos);
+      alerta($("payMsg"), claseEstado(estado, ok),
+        estado || (ok ? "PAGADO" : "El servidor no confirmó el pago"),
+        ok ? "El grupo quedó pagado: su código maestro ya puede validar pasajeros." : "");
+      $("payResult").innerHTML = detalleGrupo(datos);
+      if(ok){ $("valCode").value = codigo; cargarLista(true); }
+    })
+    .catch(function(){ ocupado($("payBtn"), false); errorRed($("payMsg")); });
+});
+
+/* ================= validar pasajero ================= */
+$("validateForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var codigo = $("valCode").value.trim().toUpperCase();
+  if(!codigo){ alerta($("validateMsg"), "warn", "Escribe o escanea el código maestro del grupo"); return; }
+  $("validateMsg").innerHTML = ""; $("validateResult").innerHTML = "";
+  ocupado($("validateBtn"), true, "Validando…");
+  llamar("grupo_validar", { p_clave: clave, p_codigo: codigo })
+    .then(function(datos){
+      ocupado($("validateBtn"), false);
+      var estado = estadoDe(datos), ok = esOk(datos);
+      var clase = claseEstado(estado, ok);
+      var detalle = "";
+      if(/PAGADO/.test(String(estado).toUpperCase()) && ok)
+        detalle = "Pasajero pagado por el grupo: no se le cobra nada.";
+      else if(/COMPLETO/.test(String(estado).toUpperCase()))
+        detalle = "Este grupo ya validó a todos sus pasajeros.";
+      alerta($("validateMsg"), clase, estado || (ok ? "PAGADO" : "No se pudo validar"), detalle);
+      $("validateResult").innerHTML = detalleGrupo(datos);
+      cargarLista(true);
+    })
+    .catch(function(){ ocupado($("validateBtn"), false); errorRed($("validateMsg")); });
+});
+
+/* ================= lista real ================= */
+$("refreshBtn").addEventListener("click", function(){ cargarLista(); });
+
+function gruposDe(datos){
+  if(Array.isArray(datos)) return datos;
+  if(datos && typeof datos === "object"){
+    var claves = ["grupos","lista","data","resultado","items"];
+    for(var i=0;i<claves.length;i++) if(Array.isArray(datos[claves[i]])) return datos[claves[i]];
+    if(datos.plataforma && Array.isArray(datos.plataforma.grupos)) return datos.plataforma.grupos;
+  }
+  return null;
+}
+function badgeEstado(g){
+  var estado = String(campo(g, ["estado","status"]) || "");
+  var pagado = campo(g, ["pagado","pago_confirmado"]);
+  var texto = estado || (pagado === true ? "PAGADO" : (pagado === false ? "PENDIENTE DE PAGO" : ""));
+  if(!texto) return '<span class="badge b-neutral"><span class="dot"></span>Registrado</span>';
+  var e = texto.toUpperCase();
+  var clase = /PAGADO|ACTIVO/.test(e) && !/NO PAGADO|PENDIENTE/.test(e) ? "b-ok"
+    : (/COMPLETO|AGOTADO|VENCIDO|PENDIENTE|NO PAGADO/.test(e) ? "b-warn" : "b-neutral");
+  return '<span class="badge ' + clase + '"><span class="dot"></span>' + esc(texto) + "</span>";
+}
+function tarjetaGrupo(g){
+  var codigo = codigoDe(g) || "";
+  var nombre = campo(g, ["nombre","grupo_nombre","p_nombre"]) || "Grupo";
+  var hotel = campo(g, ["hotel","p_hotel"]);
+  var total = campo(g, ["total","p_total","monto","prepago"]);
+  var saldo = campo(g, ["saldo","restante","disponible","saldo_restante"]);
+  var validados = campo(g, ["validados","pasajeros_validados","usados","conteo"]);
+  var pasajeros = campo(g, ["pasajeros","cupo","limite"]);
+  var fecha = campo(g, ["fecha","creado","created_at","hora"]);
+  var meta = [];
+  if(hotel) meta.push(esc(hotel));
+  if(total !== null) meta.push("Total: " + money(total) + " MXN");
+  if(saldo !== null) meta.push("Saldo: " + money(saldo) + " MXN");
+  if(validados !== null) meta.push(esc(validados) + (pasajeros !== null ? " de " + esc(pasajeros) : "") + " validados");
+  if(fecha) meta.push(esc(fecha));
+  var barra = "";
+  var usado = null, base = null, etiqueta = "";
+  if(total !== null && saldo !== null && Number(total) > 0){
+    usado = Number(total) - Number(saldo); base = Number(total);
+    etiqueta = money(saldo) + " de saldo";
+  } else if(validados !== null && pasajeros !== null && Number(pasajeros) > 0){
+    usado = Number(validados); base = Number(pasajeros);
+    etiqueta = esc(validados) + " de " + esc(pasajeros) + " pasajeros";
+  }
+  if(base){
+    var pct = Math.max(0, Math.min(100, Math.round(usado / base * 100)));
+    barra = '<div class="bar"><i class="' + (pct >= 80 ? "low" : "") + '" style="width:' + pct + '%"></i></div>' +
+      '<div class="barlbl"><span>' + etiqueta + "</span><span>" + pct + "% usado</span></div>";
+  }
+  var acts = "";
+  if(codigo){
+    acts = '<div class="acts">' +
+      '<button class="btn plain small" type="button" data-qr="' + esc(codigo) + '" data-hotel="' + esc(hotel || "") + '" data-nombre="' + esc(nombre) + '">Ver QR</button>' +
+      '<button class="btn plain small" type="button" data-pagar="' + esc(codigo) + '">Confirmar pago</button>' +
+      '<button class="btn plain small" type="button" data-validar="' + esc(codigo) + '">Validar pasajero</button>' +
+    "</div>";
+  }
+  return '<div class="gcard"><div class="row1"><div><h3>' + esc(nombre) + "</h3>" +
+    (codigo ? '<div class="code">' + esc(codigo) + "</div>" : "") + "</div>" + badgeEstado(g) + "</div>" +
+    (meta.length ? '<div class="meta"><span>' + meta.join("</span><span>") + "</span></div>" : "") +
+    barra + acts + "</div>";
+}
+function cargarLista(silencioso){
+  if(!silencioso) $("listaMsg").innerHTML = "";
+  llamar("plataforma_estado", {})
+    .then(function(datos){
+      var grupos = gruposDe(datos);
+      if(grupos === null){
+        var estado = estadoDe(datos);
+        $("cntGrupos").textContent = "–";
+        $("groupList").innerHTML = '<div class="empty">El servidor todavía no devuelve la lista de grupos.</div>';
+        if(!silencioso) alerta($("listaMsg"), "warn",
+          estado || "Sin lista de grupos",
+          "La lista se llena en cuanto el servidor responda con los grupos registrados.");
+        return;
+      }
+      $("cntGrupos").textContent = grupos.length;
+      $("listaSub").textContent = grupos.length === 1
+        ? "1 grupo registrado en el servidor."
+        : grupos.length + " grupos registrados en el servidor.";
+      $("groupList").innerHTML = grupos.length
+        ? grupos.map(tarjetaGrupo).join("")
+        : '<div class="empty">Todavía no hay grupos registrados. Crea el primero en la pestaña Crear grupo.</div>';
+      enlazarAccionesLista();
+    })
+    .catch(function(){
+      if(!silencioso){
+        errorRed($("listaMsg"));
+        $("groupList").innerHTML = '<div class="empty">No se pudo cargar la lista. Pulsa Actualizar para reintentar.</div>';
+      }
+    });
+}
+function enlazarAccionesLista(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-qr]"), function(b){
+    b.addEventListener("click", function(){
+      setView("crear");
+      mostrarQrMaestro(b.getAttribute("data-qr"), b.getAttribute("data-hotel") || "Hotel",
+        b.getAttribute("data-nombre") || "Grupo", {});
+      window.scrollTo(0, 0);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pagar]"), function(b){
+    b.addEventListener("click", function(){
+      $("payCode").value = b.getAttribute("data-pagar");
+      setView("pagar"); window.scrollTo(0, 0);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-validar]"), function(b){
+    b.addEventListener("click", function(){
+      $("valCode").value = b.getAttribute("data-validar");
+      setView("validar"); window.scrollTo(0, 0);
+    });
+  });
+}
+
+/* ===== Generador QR propio: modo byte, corrección de errores M, versiones 1-6 ===== */
+/* QR-ENCODER-START */
+function utf8Bytes(str){
+  var bytes = [], i, code;
+  for(i=0;i<str.length;i++){
+    code = str.charCodeAt(i);
+    if(code < 0x80) bytes.push(code);
+    else if(code < 0x800){ bytes.push(0xC0|(code>>6), 0x80|(code&0x3F)); }
+    else if(code >= 0xD800 && code < 0xDC00 && i+1 < str.length){
+      var cp = 0x10000 + ((code-0xD800)<<10) + (str.charCodeAt(++i)-0xDC00);
+      bytes.push(0xF0|(cp>>18), 0x80|((cp>>12)&0x3F), 0x80|((cp>>6)&0x3F), 0x80|(cp&0x3F));
+    } else bytes.push(0xE0|(code>>12), 0x80|((code>>6)&0x3F), 0x80|(code&0x3F));
+  }
+  return bytes;
+}
+var QR_TABLE_M = [null,
+  {ec:10, blocks:1, data:16, align:[], rem:0},
+  {ec:16, blocks:1, data:28, align:[6,18], rem:7},
+  {ec:26, blocks:1, data:44, align:[6,22], rem:7},
+  {ec:18, blocks:2, data:64, align:[6,26], rem:7},
+  {ec:24, blocks:2, data:86, align:[6,30], rem:7},
+  {ec:16, blocks:4, data:108, align:[6,34], rem:7}
+];
+var GF_EXP = [], GF_LOG = [];
+(function(){
+  var x = 1, i;
+  for(i=0;i<255;i++){ GF_EXP[i]=x; GF_LOG[x]=i; x <<= 1; if(x & 0x100) x ^= 0x11D; }
+  for(i=255;i<512;i++) GF_EXP[i] = GF_EXP[i-255];
+})();
+function gfMul(a,b){ return (a===0||b===0) ? 0 : GF_EXP[GF_LOG[a]+GF_LOG[b]]; }
+function rsEc(data, degree){
+  var gen = [1], i, j;
+  for(i=0;i<degree;i++){
+    var next = new Array(gen.length+1).fill(0);
+    for(j=0;j<gen.length;j++){
+      next[j] ^= gfMul(gen[j], 1);
+      next[j+1] ^= gfMul(gen[j], GF_EXP[i]);
+    }
+    gen = next;
+  }
+  var res = data.concat(new Array(degree).fill(0));
+  for(i=0;i<data.length;i++){
+    var coef = res[i];
+    if(coef !== 0) for(j=0;j<gen.length;j++) res[i+j] ^= gfMul(gen[j], coef);
+  }
+  return res.slice(data.length);
+}
+function qrMatrix(text){
+  var bytes = utf8Bytes(text), version = 0, t, i, j;
+  for(i=1;i<=6;i++){
+    if(bytes.length <= Math.floor((QR_TABLE_M[i].data*8 - 12)/8)){ version = i; break; }
+  }
+  if(!version) return null;
+  t = QR_TABLE_M[version];
+  /* flujo de bits de datos */
+  var bits = [];
+  function pushBits(val, len){ for(var k=len-1;k>=0;k--) bits.push((val>>>k)&1); }
+  pushBits(0x4, 4); pushBits(bytes.length, 8);
+  bytes.forEach(function(b){ pushBits(b, 8); });
+  var capBits = t.data*8;
+  for(i=0;i<4 && bits.length<capBits;i++) bits.push(0);
+  while(bits.length % 8) bits.push(0);
+  var pad = [0xEC, 0x11], pi = 0;
+  while(bits.length < capBits){ pushBits(pad[pi++ % 2], 8); }
+  var codewords = [];
+  for(i=0;i<bits.length;i+=8){
+    var cw = 0; for(j=0;j<8;j++) cw = (cw<<1) | bits[i+j];
+    codewords.push(cw);
+  }
+  /* bloques + entrelazado */
+  var perBlock = t.data / t.blocks, dataBlocks = [], ecBlocks = [];
+  for(i=0;i<t.blocks;i++){
+    var blk = codewords.slice(i*perBlock, (i+1)*perBlock);
+    dataBlocks.push(blk); ecBlocks.push(rsEc(blk, t.ec));
+  }
+  var finalBits = [];
+  function pushCw(cw){ for(var k=7;k>=0;k--) finalBits.push((cw>>>k)&1); }
+  for(i=0;i<perBlock;i++) for(j=0;j<t.blocks;j++) pushCw(dataBlocks[j][i]);
+  for(i=0;i<t.ec;i++) for(j=0;j<t.blocks;j++) pushCw(ecBlocks[j][i]);
+  for(i=0;i<t.rem;i++) finalBits.push(0);
+
+  var size = 17 + version*4;
+  var mod = [], fn = [];
+  for(i=0;i<size;i++){ mod.push(new Array(size).fill(0)); fn.push(new Array(size).fill(false)); }
+  function setFn(r,c,val){ if(r>=0 && r<size && c>=0 && c<size){ mod[r][c]=val; fn[r][c]=true; } }
+  /* patrones de búsqueda + separadores */
+  [[3,3],[3,size-4],[size-4,3]].forEach(function(ctr){
+    for(var dr=-4;dr<=4;dr++) for(var dc=-4;dc<=4;dc++){
+      var dist = Math.max(Math.abs(dr), Math.abs(dc));
+      setFn(ctr[0]+dr, ctr[1]+dc, (dist===3 || dist<=1) ? 1 : 0);
+    }
+  });
+  /* temporización */
+  for(i=8;i<size-8;i++){ setFn(6,i,(i%2===0)?1:0); setFn(i,6,(i%2===0)?1:0); }
+  /* alineación */
+  t.align.forEach(function(r){
+    t.align.forEach(function(c){
+      if((r<9 && c<9) || (r<9 && c>size-9) || (r>size-9 && c<9)) return;
+      for(var dr=-2;dr<=2;dr++) for(var dc=-2;dc<=2;dc++){
+        var dist = Math.max(Math.abs(dr), Math.abs(dc));
+        setFn(r+dr, c+dc, dist!==1 ? 1 : 0);
+      }
+    });
+  });
+  /* reservar información de formato + módulo oscuro */
+  for(i=0;i<9;i++){ if(!fn[8][i]) setFn(8,i,0); if(!fn[i][8]) setFn(i,8,0); }
+  for(i=0;i<8;i++){ setFn(8,size-1-i,0); setFn(size-1-i,8,0); }
+  setFn(size-8, 8, 1);
+  /* colocar datos en zigzag */
+  var bitIdx = 0, upward = true;
+  for(var col=size-1; col>0; col-=2){
+    if(col===6) col = 5;
+    for(var n=0;n<size;n++){
+      var row = upward ? size-1-n : n;
+      for(var dc=0;dc<2;dc++){
+        var cc = col-dc;
+        if(!fn[row][cc]){
+          mod[row][cc] = bitIdx < finalBits.length ? finalBits[bitIdx++] : 0;
+        }
+      }
+    }
+    upward = !upward;
+  }
+  /* máscaras: se elige la de menor penalización simple */
+  function maskBit(mask,r,c){
+    switch(mask){
+      case 0: return (r+c)%2===0;
+      case 1: return r%2===0;
+      case 2: return c%3===0;
+      case 3: return (r+c)%3===0;
+      case 4: return (Math.floor(r/2)+Math.floor(c/3))%2===0;
+      case 5: return ((r*c)%2 + (r*c)%3)===0;
+      case 6: return (((r*c)%2 + (r*c)%3)%2)===0;
+      default: return (((r+c)%2 + (r*c)%3)%2)===0;
+    }
+  }
+  function formatBits(mask){
+    var data = mask; /* nivel M = 00 */
+    var rem = data;
+    for(var k=0;k<10;k++) rem = (rem<<1) ^ (((rem>>>9)&1) ? 0x537 : 0);
+    return ((data<<10) | rem) ^ 0x5412;
+  }
+  function applyFormat(m, mask){
+    var fb = formatBits(mask), k;
+    function bit(kk){ return (fb>>>kk)&1; }
+    for(k=0;k<=5;k++) m[k][8] = bit(k);
+    m[7][8] = bit(6); m[8][8] = bit(7); m[8][7] = bit(8);
+    for(k=9;k<=14;k++) m[8][14-k] = bit(k);
+    for(k=0;k<=7;k++) m[8][size-1-k] = bit(k);
+    for(k=8;k<=14;k++) m[size-15+k][8] = bit(k);
+    m[size-8][8] = 1;
+  }
+  function penalty(m){
+    var score = 0, r, c, run, prev;
+    for(r=0;r<size;r++){
+      run=1; prev=m[r][0];
+      for(c=1;c<size;c++){ if(m[r][c]===prev) run++; else { if(run>=5) score += run-2; run=1; prev=m[r][c]; } }
+      if(run>=5) score += run-2;
+    }
+    for(c=0;c<size;c++){
+      run=1; prev=m[0][c];
+      for(r=1;r<size;r++){ if(m[r][c]===prev) run++; else { if(run>=5) score += run-2; run=1; prev=m[r][c]; } }
+      if(run>=5) score += run-2;
+    }
+    var dark = 0;
+    for(r=0;r<size-1;r++) for(c=0;c<size-1;c++){
+      if(m[r][c]===m[r][c+1] && m[r][c]===m[r+1][c] && m[r][c]===m[r+1][c+1]) score += 3;
+    }
+    for(r=0;r<size;r++) for(c=0;c<size;c++) dark += m[r][c];
+    score += Math.abs(dark/(size*size) - 0.5) * 100;
+    return score;
+  }
+  var best = null, bestScore = Infinity;
+  for(var mask=0; mask<8; mask++){
+    var cand = mod.map(function(row){ return row.slice(); });
+    for(i=0;i<size;i++) for(j=0;j<size;j++)
+      if(!fn[i][j] && maskBit(mask,i,j)) cand[i][j] ^= 1;
+    applyFormat(cand, mask);
+    var sc = penalty(cand);
+    if(sc < bestScore){ bestScore = sc; best = cand; }
+  }
+  return best;
+}
+/* QR-ENCODER-END */
+
+</script>
+</body>
+</html>
